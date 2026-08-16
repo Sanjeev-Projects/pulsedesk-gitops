@@ -1,0 +1,104 @@
+global:
+  namespace: default
+
+frontend:
+  replicaCount: 3
+
+  image:
+    repository: 859235411343.dkr.ecr.eu-west-2.amazonaws.com/pulesedesk_frontend
+    tag: "latest"
+    pullPolicy: IfNotPresent
+
+  container:
+    name: pulse-frontend-container
+    port: 80
+
+  backend:
+    host: backend-service
+    port: "8000"
+
+  service:
+    type: NodePort
+    port: 80
+    targetPort: 80
+
+  readinessProbe:
+    path: /nginx-health
+    port: 80
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 2
+
+  livenessProbe:
+    path: /nginx-health
+    port: 80
+    initialDelaySeconds: 15
+    periodSeconds: 20
+    timeoutSeconds: 2
+
+
+backend:
+  replicaCount: 3
+
+  image:
+    repository: 859235411343.dkr.ecr.eu-west-2.amazonaws.com/pulsedesk_backend
+    tag: "latest"
+    pullPolicy: IfNotPresent
+
+  container:
+    name: pulse-backend-container
+    port: 8000
+
+  service:
+    type: NodePort
+    port: 8000
+    targetPort: 8000
+
+  healthCheckPath: /healthz
+
+
+mysql:
+  replicaCount: 1
+
+  image:
+    repository: mysql
+    tag: "8.4"
+    pullPolicy: IfNotPresent
+
+  container:
+    name: pulse-db-container
+    port: 3306
+
+  service:
+    port: 3306
+    targetPort: 3306
+
+
+database:
+  host: database-service
+  user: pulsedesk
+  database: pulsedesk
+  port: "3306"
+
+
+ingress:
+  enabled: true
+
+  className: alb
+
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: instance
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+
+  frontend:
+    host: ""
+
+  backend:
+    host: ""
+
+
+resources:
+  frontend: {}
+  backend: {}
+  mysql: {}

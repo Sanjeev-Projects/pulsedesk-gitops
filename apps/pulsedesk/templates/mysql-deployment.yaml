@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: database-deployment
+  labels:
+    {{- include "pulsedesk.mysqlSelectorLabels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.mysql.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "pulsedesk.mysqlSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "pulsedesk.mysqlSelectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: {{ .Values.mysql.container.name }}
+          image: "{{ .Values.mysql.image.repository }}:{{ .Values.mysql.image.tag }}"
+          imagePullPolicy: {{ .Values.mysql.image.pullPolicy }}
+
+          ports:
+            - name: mysql
+              containerPort: {{ .Values.mysql.container.port }}
+              protocol: TCP
+
+          env:
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: mysql_password
+
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: mysql_root_password
+
+          envFrom:
+            - configMapRef:
+                name: db-config
+
+          {{- with .Values.resources.mysql }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}

@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: database-service
+spec:
+  selector:
+    {{- include "pulsedesk.mysqlSelectorLabels" . | nindent 4 }}
+  ports:
+    - name: mysql
+      protocol: TCP
+      port: {{ .Values.mysql.service.port }}
+      targetPort: {{ .Values.mysql.service.targetPort }}

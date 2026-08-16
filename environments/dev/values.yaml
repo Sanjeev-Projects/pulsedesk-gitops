@@ -1,0 +1,14 @@
+frontend:
+  image:
+    tag: "latest"
+
+backend:
+  image:
+    tag: "latest"
+
+ingress:
+  frontend:
+    host: "app.92sol.com"
+
+  backend:
+    host: "api.92sol.com"

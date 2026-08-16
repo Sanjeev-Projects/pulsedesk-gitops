@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: db-config
+data:
+  MYSQL_HOST: {{ .Values.database.host | quote }}
+  MYSQL_USER: {{ .Values.database.user | quote }}
+  MYSQL_DATABASE: {{ .Values.database.database | quote }}
+  MYSQL_PORT: {{ .Values.database.port | quote }}

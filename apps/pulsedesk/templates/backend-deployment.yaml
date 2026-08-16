@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  labels:
+    {{- include "pulsedesk.backendSelectorLabels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.backend.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "pulsedesk.backendSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "pulsedesk.backendSelectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: {{ .Values.backend.container.name }}
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.backend.container.port }}
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: db-config
+
+          env:
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: mysql_password
+
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.backend.healthCheckPath }}
+              port: {{ .Values.backend.container.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.backend.healthCheckPath }}
+              port: {{ .Values.backend.container.port }}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 2
+
+          {{- with .Values.resources.backend }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
