@@ -2,7 +2,7 @@ frontend:
   replicaCount: 3
 
   image:
-    tag: "v4"
+    tag: "d1fe7c70c6d18e0b522d8ae5808c62d891ef744c"
 
   service:
     type: NodePort
@@ -14,7 +14,7 @@ backend:
   replicaCount: 3
 
   image:
-    tag: "v1"
+    tag: "d1fe7c70c6d18e0b522d8ae5808c62d891ef744c"
 
   service:
     type: NodePort
