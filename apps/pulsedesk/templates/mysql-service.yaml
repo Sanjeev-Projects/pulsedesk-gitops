@@ -3,10 +3,10 @@ kind: Service
 metadata:
   name: database-service
 spec:
+  type: {{ .Values.mysql.service.type }}
   selector:
-    {{- include "pulsedesk.mysqlSelectorLabels" . | nindent 4 }}
+    app: database
   ports:
-    - name: mysql
-      protocol: TCP
+    - protocol: TCP
       port: {{ .Values.mysql.service.port }}
       targetPort: {{ .Values.mysql.service.targetPort }}

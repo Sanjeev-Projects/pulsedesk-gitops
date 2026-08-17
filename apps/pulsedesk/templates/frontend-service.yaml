@@ -7,7 +7,7 @@ spec:
   selector:
     {{- include "pulsedesk.frontendSelectorLabels" . | nindent 4 }}
   ports:
-    - name: http
-      protocol: TCP
+    - protocol: TCP
       port: {{ .Values.frontend.service.port }}
       targetPort: {{ .Values.frontend.service.targetPort }}
+      nodePort: {{ .Values.frontend.service.nodePort }}
